@@ -4,27 +4,37 @@ import {
   ArrowRight,
   Award,
   Briefcase,
+  Building2,
   Car,
   Check,
   ChevronDown,
   Clock,
+  Factory,
   FileText,
   GraduationCap,
+  Hammer,
   Headphones,
   Home,
+  KeyRound,
   Landmark,
+  Layers,
   Mail,
   MapPin,
   Menu,
   MessageSquare,
   Repeat,
   Shield,
+  Stethoscope,
+  TrendingUp,
+  Truck,
   User,
   X,
   Zap,
 } from 'lucide-react';
 import {
   FAQ_ITEMS,
+  LENDING_PARTNERS,
+  LOAN_CATEGORY_TABS,
   LOAN_PRODUCTS,
   LoanCategory,
   LoanProduct,
@@ -32,6 +42,7 @@ import {
 } from '../types/finance';
 import { BrandMark } from './BrandMark';
 import { EnquiryForm } from './EnquiryForm';
+import { LendingPartners } from './LendingPartners';
 import { PlanningTools } from './PlanningTools';
 import { QuickEmiCalculator } from './QuickEmiCalculator';
 
@@ -77,20 +88,36 @@ function LoanProductIcon({ iconKey }: { iconKey: LoanProduct['iconKey'] }) {
   switch (iconKey) {
     case 'user':
       return <User className={cls} />;
-    case 'home':
-      return <Home className={cls} />;
-    case 'briefcase':
-      return <Briefcase className={cls} />;
-    case 'car':
-      return <Car className={cls} />;
+    case 'stethoscope':
+      return <Stethoscope className={cls} />;
     case 'graduation':
       return <GraduationCap className={cls} />;
+    case 'layers':
+      return <Layers className={cls} />;
+    case 'home':
+      return <Home className={cls} />;
     case 'landmark':
       return <Landmark className={cls} />;
     case 'repeat':
       return <Repeat className={cls} />;
+    case 'hammer':
+      return <Hammer className={cls} />;
+    case 'car':
+      return <Car className={cls} />;
+    case 'key':
+      return <KeyRound className={cls} />;
+    case 'truck':
+      return <Truck className={cls} />;
+    case 'briefcase':
+      return <Briefcase className={cls} />;
+    case 'building':
+      return <Building2 className={cls} />;
+    case 'factory':
+      return <Factory className={cls} />;
     case 'award':
       return <Award className={cls} />;
+    case 'trending':
+      return <TrendingUp className={cls} />;
   }
 }
 
@@ -98,6 +125,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedLoanType, setSelectedLoanType] = useState<LoanType>('Personal Loan');
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
+  const [selectedPartner, setSelectedPartner] = useState<string | null>(null);
   const [loanCategory, setLoanCategory] = useState<'all' | LoanCategory>('all');
   const [docProfile, setDocProfile] = useState<DocProfile>('all');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -136,6 +164,11 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
     scrollToSection('apply');
   };
 
+  const handleSelectPartner = (partnerName: string) => {
+    setSelectedPartner(partnerName);
+    scrollToSection('apply');
+  };
+
   return (
     <div id="top" className="min-h-screen bg-[#E8F0FA] text-slate-900">
       {/* Strict 3-Zone Royal Navy Top Bar */}
@@ -165,6 +198,12 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
               Loans
             </a>
             <a
+              href="#partners"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Partners
+            </a>
+            <a
               href="#how"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
@@ -175,12 +214,6 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Tools
-            </a>
-            <a
-              href="#docs"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Documents
             </a>
             <a
               href="#faq"
@@ -226,6 +259,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
           <div className="lg:hidden bg-[#0F2957] border-t border-white/10 px-5 py-4 space-y-2">
             {[
               { label: 'Loans', id: 'loans' },
+              { label: 'Bank & NBFC Partners', id: 'partners' },
               { label: 'How it works', id: 'how' },
               { label: 'Tools', id: 'tools' },
               { label: 'Documents', id: 'docs' },
@@ -269,7 +303,6 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
 
       {/* Rich Indian Institutional Royal Blue Hero */}
       <section className="relative bg-gradient-to-br from-[#0B1F44] via-[#12326B] to-[#1A4694] text-white pt-10 pb-16 sm:pt-14 sm:pb-20 overflow-hidden">
-        {/* Subtle atmospheric architectural glow */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 right-0 w-[560px] h-[560px] rounded-full bg-[#3B82F6]/15 blur-3xl"
@@ -290,7 +323,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
             >
               <div>
                 <p className="text-xs font-semibold tracking-wide text-[#FBBF24]">
-                  Fast · Simple · Transparent · Serving across India
+                  Fast · Simple · Transparent · Partnered with leading Indian Banks &amp; NBFCs
                 </p>
 
                 <h1
@@ -304,8 +337,8 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
                 </h1>
 
                 <p className="text-base sm:text-lg text-blue-100/95 mt-4 leading-relaxed max-w-xl tracking-[0.01em]">
-                  Personal, home, business, vehicle and education loans with a simple online
-                  process and a team that guides you at every step.
+                  Personal, home, business, MSME, vehicle, gold and education loans with a simple
+                  online process and a team that guides you at every step.
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -368,7 +401,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
                     Built for salaried &amp; self-employed Indians
                   </p>
                   <p className="font-display text-sm font-bold text-[#0B1F44] mt-1">
-                    Friendly human support from enquiry to bank disbursal
+                    Compare offers from {LENDING_PARTNERS.length}+ Indian Banks &amp; NBFCs
                   </p>
                   <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
                     Speak directly with our Noida team between 09:00 am – 05:00 pm with zero
@@ -396,10 +429,26 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#C5D6EE]">
             {[
-              { figure: '8', label: 'Loan products', detail: 'Personal, home, business & more' },
-              { figure: '4', label: 'Simple steps', detail: 'Apply online to bank transfer' },
-              { figure: '100%', label: 'Online application', detail: 'No branch queues required' },
-              { figure: '9–5', label: 'Office hours', detail: 'Direct support from our team' },
+              {
+                figure: `${LOAN_PRODUCTS.length}`,
+                label: 'Loan categories',
+                detail: 'Retail, property, vehicle & MSME',
+              },
+              {
+                figure: `${LENDING_PARTNERS.length}+`,
+                label: 'Bank & NBFC partners',
+                detail: 'Top private, PSU & NBFC lenders',
+              },
+              {
+                figure: '100%',
+                label: 'Online application',
+                detail: 'Simple 4-step digital process',
+              },
+              {
+                figure: '9–5',
+                label: 'Office hours',
+                detail: 'Direct support from our team',
+              },
             ].map((kpi) => (
               <div key={kpi.label} className="py-6 sm:py-7 px-4 lg:px-6 first:pl-0">
                 <p className="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-[#1A56DB]">
@@ -413,40 +462,34 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
         </div>
       </section>
 
-      {/* Loans for Every Need — Rich Mist-Blue Canvas with Warm Indian Milestone Cards */}
+      {/* All 16 Loan Categories — Rich Mist-Blue Canvas with Warm Indian Milestone Cards */}
       <section id="loans" className="py-20 bg-[#E8F0FA]">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div className="flex flex-col gap-6 mb-10">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold text-[#1A56DB]">
-                Loans tailored for every goal
+                Complete Indian lending catalog
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1F44] mt-1.5">
                 Loans for every need
               </h2>
               <p className="text-base text-slate-700 mt-2">
-                Pick the product that matches your goal and apply in minutes.
+                Browse all {LOAN_PRODUCTS.length} loan categories across personal, home, vehicle,
+                MSME business, gold and secured lending.
               </p>
             </div>
 
-            {/* Interactive Category Filter */}
-            <div className="inline-flex items-center p-1 bg-[#F6F9FE] border border-[#C5D6EE] rounded-xl self-start">
-              {(
-                [
-                  { value: 'all', label: 'All 8 loans' },
-                  { value: 'personal', label: 'Personal & Auto' },
-                  { value: 'property', label: 'Home & Property' },
-                  { value: 'business', label: 'Business & Gold' },
-                ] as const
-              ).map((tab) => (
+            {/* Interactive Category Filter Tabs */}
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F6F9FE] border border-[#C5D6EE] rounded-xl self-start">
+              {LOAN_CATEGORY_TABS.map((tab) => (
                 <button
                   key={tab.value}
                   type="button"
                   onClick={() => setLoanCategory(tab.value)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                     loanCategory === tab.value
                       ? 'bg-[#0F2957] text-white'
-                      : 'text-slate-700 hover:text-[#0B1F44]'
+                      : 'text-slate-700 hover:text-[#0B1F44] hover:bg-[#E8F0FA]'
                   }`}
                 >
                   {tab.label}
@@ -464,7 +507,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
                   img: INDIAN_HOME_IMG,
                   alt: 'Happy Indian couple in their sunlit modern apartment living room',
                   rate: 'From 8.5% p.a. · Up to 30 yrs',
-                  title: 'Home Loan',
+                  title: 'Home Loan & Property',
                   loanType: 'Home Loan' as LoanType,
                   amount: 3500000,
                   desc: 'Buy, build or renovate your family home with manageable EMIs and clear terms.',
@@ -473,21 +516,21 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
                   key: 'business',
                   img: INDIAN_BUSINESS_IMG,
                   alt: 'Indian business owner and colleague planning growth in a bright modern office',
-                  rate: 'From 11.25% p.a. · Flexible tenure',
-                  title: 'Business Loan',
+                  rate: 'From 10.5% p.a. · Flexible tenure',
+                  title: 'Business & MSME Loans',
                   loanType: 'Business Loan' as LoanType,
                   amount: 1000000,
-                  desc: 'Working capital and expansion funding for shops, startups and growing Indian firms.',
+                  desc: 'Working capital, cash credit and expansion funding for shops, startups and Indian firms.',
                 },
                 {
                   key: 'vehicle',
                   img: INDIAN_VEHICLE_IMG,
                   alt: 'Smiling Indian family standing proudly next to their new white SUV',
                   rate: 'From 9.0% p.a. · Quick approval',
-                  title: 'Vehicle Loan',
+                  title: 'Car, Used Car & Fleet Loans',
                   loanType: 'Vehicle Loan' as LoanType,
                   amount: 800000,
-                  desc: 'Drive home a new or pre-owned family car or two-wheeler without long delays.',
+                  desc: 'Drive home a new or pre-owned family car, two-wheeler or commercial vehicle smoothly.',
                 },
               ].map((card) => (
                 <div
@@ -524,7 +567,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
                       onClick={() => handleSelectLoanAndApply(card.loanType, card.amount)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A56DB] hover:text-[#0B1F44] transition-colors whitespace-nowrap"
                     >
-                      Apply for {card.title}
+                      Apply now
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -533,7 +576,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
             </div>
           )}
 
-          {/* Complete 8-Loan Products Grid */}
+          {/* Complete 16-Loan Products Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {visibleProducts.map((product) => (
               <div
@@ -579,6 +622,9 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
         </div>
       </section>
 
+      {/* Banking & NBFC Lending Partners */}
+      <LendingPartners onSelectPartner={handleSelectPartner} />
+
       {/* Get funded in 4 easy steps — Deep Royal Banking Navy Section */}
       <section id="how" className="py-20 bg-[#0F2957] text-white">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -613,7 +659,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
               {
                 num: '03',
                 title: 'Verification & approval',
-                desc: 'Our team reviews your profile and confirms your offer.',
+                desc: 'Our team compares offers and confirms your best lender match.',
               },
               {
                 num: '04',
@@ -781,6 +827,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
       <EnquiryForm
         preselectedLoanType={selectedLoanType}
         preselectedAmount={selectedAmount}
+        preselectedPartner={selectedPartner}
       />
 
       {/* Frequently asked questions on Soft Mist-Blue Canvas */}
@@ -873,8 +920,9 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
                   [
                     { label: 'Personal', type: 'Personal Loan' },
                     { label: 'Home', type: 'Home Loan' },
-                    { label: 'Business', type: 'Business Loan' },
-                    { label: 'Vehicle', type: 'Vehicle Loan' },
+                    { label: 'Business & MSME', type: 'Business Loan' },
+                    { label: 'Vehicle & Fleet', type: 'Vehicle Loan' },
+                    { label: 'Gold & Securities', type: 'Gold Loan' },
                   ] as const
                 ).map((item) => (
                   <li key={item.label}>
@@ -893,6 +941,11 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
             <div className="lg:col-span-2">
               <h4 className="font-display text-sm font-semibold text-white mb-4">Company</h4>
               <ul className="space-y-2.5 text-sm text-blue-200/75">
+                <li>
+                  <a href="#partners" className="hover:text-white transition-colors">
+                    Bank &amp; NBFC Partners
+                  </a>
+                </li>
                 <li>
                   <a href="#how" className="hover:text-white transition-colors">
                     How it works

@@ -73,13 +73,21 @@ service cloud.firestore {
         && data.loanType is string
         && data.loanType in [
           'Personal Loan',
-          'Home Loan',
-          'Business Loan',
-          'Vehicle Loan',
+          'Professional Loan',
           'Education Loan',
+          'Debt Consolidation / Overdraft',
+          'Home Loan',
           'Loan Against Property',
           'Balance Transfer',
+          'Home Top-Up & Renovation',
+          'Vehicle Loan',
+          'Used Car Loan',
+          'Commercial Vehicle Loan',
+          'Business Loan',
+          'MSME / Working Capital',
+          'Machinery & Equipment Loan',
           'Gold Loan',
+          'Loan Against Securities',
           'General'
         ]
         && data.fullName is string

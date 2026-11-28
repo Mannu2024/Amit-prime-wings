@@ -4,13 +4,21 @@ export type RequestType = 'loan_application' | 'general_query';
 
 export type LoanType =
   | 'Personal Loan'
-  | 'Home Loan'
-  | 'Business Loan'
-  | 'Vehicle Loan'
+  | 'Professional Loan'
   | 'Education Loan'
+  | 'Debt Consolidation / Overdraft'
+  | 'Home Loan'
   | 'Loan Against Property'
   | 'Balance Transfer'
+  | 'Home Top-Up & Renovation'
+  | 'Vehicle Loan'
+  | 'Used Car Loan'
+  | 'Commercial Vehicle Loan'
+  | 'Business Loan'
+  | 'MSME / Working Capital'
+  | 'Machinery & Equipment Loan'
   | 'Gold Loan'
+  | 'Loan Against Securities'
   | 'General';
 
 export type EnquiryStatus = 'new' | 'in_review' | 'contacted' | 'approved' | 'closed';
@@ -53,7 +61,7 @@ export const VALIDATION_CONSTRAINTS = {
   docIdPattern: /^[a-zA-Z0-9_-]{1,128}$/,
 } as const;
 
-export type LoanCategory = 'personal' | 'property' | 'business';
+export type LoanCategory = 'personal' | 'property' | 'vehicle' | 'business' | 'secured';
 
 export interface LoanProduct {
   id: string;
@@ -67,67 +75,59 @@ export interface LoanProduct {
   defaultAmount: number;
   iconKey:
     | 'user'
-    | 'home'
-    | 'briefcase'
-    | 'car'
+    | 'stethoscope'
     | 'graduation'
+    | 'layers'
+    | 'home'
     | 'landmark'
     | 'repeat'
-    | 'award';
+    | 'hammer'
+    | 'car'
+    | 'key'
+    | 'truck'
+    | 'briefcase'
+    | 'building'
+    | 'factory'
+    | 'award'
+    | 'trending';
 }
 
+export const LOAN_CATEGORY_TABS: { value: 'all' | LoanCategory; label: string }[] = [
+  { value: 'all', label: 'All 16 Loans' },
+  { value: 'personal', label: 'Personal & Education' },
+  { value: 'property', label: 'Home & Property' },
+  { value: 'vehicle', label: 'Vehicle & Fleet' },
+  { value: 'business', label: 'Business & MSME' },
+  { value: 'secured', label: 'Gold & Securities' },
+];
+
 export const LOAN_PRODUCTS: LoanProduct[] = [
+  // Personal & Education
   {
     id: 'personal',
     name: 'Personal Loan',
     shortLabel: 'Personal',
     category: 'personal',
     description:
-      'Weddings, travel, medical bills or any urgent expense with flexible repayment.',
-    highlight: 'No collateral required',
+      'Weddings, travel, medical bills or any urgent family expense with flexible repayment.',
+    highlight: 'No collateral needed',
     indicativeRate: 'From 10.5% p.a.',
     tenureRange: '12–60 months',
-    defaultAmount: 300000,
+    defaultAmount: 500000,
     iconKey: 'user',
   },
   {
-    id: 'home',
-    name: 'Home Loan',
-    shortLabel: 'Home',
-    category: 'property',
-    description:
-      'Buy, build or renovate your home with long tenures and manageable EMIs.',
-    highlight: 'Long tenures up to 30 yrs',
-    indicativeRate: 'From 8.5% p.a.',
-    tenureRange: 'Up to 30 years',
-    defaultAmount: 3500000,
-    iconKey: 'home',
-  },
-  {
-    id: 'business',
-    name: 'Business Loan',
-    shortLabel: 'Business',
-    category: 'business',
-    description:
-      'Working capital and expansion funding for shops, startups and growing firms.',
-    highlight: 'Tailored to cash flow',
-    indicativeRate: 'From 11.25% p.a.',
-    tenureRange: '12–60 months',
-    defaultAmount: 1000000,
-    iconKey: 'briefcase',
-  },
-  {
-    id: 'vehicle',
-    name: 'Vehicle Loan',
-    shortLabel: 'Vehicle',
+    id: 'professional',
+    name: 'Professional Loan',
+    shortLabel: 'Professional',
     category: 'personal',
     description:
-      'Drive home a new or used car or two-wheeler with quick approvals.',
-    highlight: 'New & pre-owned vehicles',
-    indicativeRate: 'From 9.0% p.a.',
-    tenureRange: '12–84 months',
-    defaultAmount: 700000,
-    iconKey: 'car',
+      'Dedicated funding for Doctors, CAs, CS and Architects for clinics, offices or growth.',
+    highlight: 'Higher eligibility limits',
+    indicativeRate: 'From 10.25% p.a.',
+    tenureRange: '12–72 months',
+    defaultAmount: 1500000,
+    iconKey: 'stethoscope',
   },
   {
     id: 'education',
@@ -135,20 +135,49 @@ export const LOAN_PRODUCTS: LoanProduct[] = [
     shortLabel: 'Education',
     category: 'personal',
     description:
-      'Support your studies in India or abroad with student-friendly repayment.',
-    highlight: 'India & global universities',
+      'Support higher studies in India or abroad with moratorium and student-friendly EMIs.',
+    highlight: 'India & global campuses',
     indicativeRate: 'From 9.5% p.a.',
     tenureRange: 'Up to 15 years',
     defaultAmount: 1200000,
     iconKey: 'graduation',
   },
   {
+    id: 'overdraft',
+    name: 'Debt Consolidation / Overdraft',
+    shortLabel: 'Overdraft',
+    category: 'personal',
+    description:
+      'Combine high-cost EMIs into one payment or access a flexible credit line when needed.',
+    highlight: 'Pay interest on usage',
+    indicativeRate: 'From 10.75% p.a.',
+    tenureRange: 'Flexible line',
+    defaultAmount: 600000,
+    iconKey: 'layers',
+  },
+
+  // Home & Property
+  {
+    id: 'home',
+    name: 'Home Loan',
+    shortLabel: 'Home',
+    category: 'property',
+    description:
+      'Buy, build or renovate your home with long tenures and manageable monthly EMIs.',
+    highlight: 'Up to 30-year tenure',
+    indicativeRate: 'From 8.5% p.a.',
+    tenureRange: 'Up to 30 years',
+    defaultAmount: 3500000,
+    iconKey: 'home',
+  },
+  {
     id: 'lap',
     name: 'Loan Against Property',
     shortLabel: 'Property',
     category: 'property',
-    description: 'Unlock your property’s value for higher amounts.',
-    highlight: 'Higher sanction limits',
+    description:
+      'Unlock residential or commercial property value for business or personal milestones.',
+    highlight: 'High sanction value',
     indicativeRate: 'From 9.25% p.a.',
     tenureRange: 'Up to 15 years',
     defaultAmount: 2500000,
@@ -160,37 +189,334 @@ export const LOAN_PRODUCTS: LoanProduct[] = [
     shortLabel: 'Transfer',
     category: 'property',
     description:
-      'Move your existing loan to a better rate and lower your monthly burden.',
-    highlight: 'Lower your existing EMI',
+      'Shift your existing home, LAP or personal loan to a better interest rate and save EMI.',
+    highlight: 'Reduce existing EMI',
     indicativeRate: 'Rate review',
     tenureRange: 'Flexible tenure',
-    defaultAmount: 1500000,
+    defaultAmount: 2000000,
     iconKey: 'repeat',
   },
+  {
+    id: 'home-topup',
+    name: 'Home Top-Up & Renovation',
+    shortLabel: 'Top-Up',
+    category: 'property',
+    description:
+      'Extra funding over your current home loan for interiors, furnishing or extensions.',
+    highlight: 'Minimal extra paperwork',
+    indicativeRate: 'From 8.75% p.a.',
+    tenureRange: 'Up to 20 years',
+    defaultAmount: 1000000,
+    iconKey: 'hammer',
+  },
+
+  // Vehicles & Fleet
+  {
+    id: 'vehicle',
+    name: 'Vehicle Loan',
+    shortLabel: 'Vehicle',
+    category: 'vehicle',
+    description:
+      'Drive home a brand-new car or two-wheeler with fast sanction and high on-road funding.',
+    highlight: 'New cars & 2-wheelers',
+    indicativeRate: 'From 9.0% p.a.',
+    tenureRange: '12–84 months',
+    defaultAmount: 800000,
+    iconKey: 'car',
+  },
+  {
+    id: 'used-car',
+    name: 'Used Car Loan',
+    shortLabel: 'Used Car',
+    category: 'vehicle',
+    description:
+      'Easy financing for certified pre-owned cars with quick valuation and RC transfer aid.',
+    highlight: 'Pre-owned car funding',
+    indicativeRate: 'From 11.0% p.a.',
+    tenureRange: '12–60 months',
+    defaultAmount: 500000,
+    iconKey: 'key',
+  },
+  {
+    id: 'commercial-vehicle',
+    name: 'Commercial Vehicle Loan',
+    shortLabel: 'Commercial',
+    category: 'vehicle',
+    description:
+      'Finance trucks, buses, tempos and logistics fleets for individual owners and operators.',
+    highlight: 'New & used fleet',
+    indicativeRate: 'From 10.5% p.a.',
+    tenureRange: '12–60 months',
+    defaultAmount: 1500000,
+    iconKey: 'truck',
+  },
+
+  // Business & MSME
+  {
+    id: 'business',
+    name: 'Business Loan',
+    shortLabel: 'Business',
+    category: 'business',
+    description:
+      'Unsecured growth capital for shops, traders, startups and established Indian firms.',
+    highlight: 'Quick GST / ITR review',
+    indicativeRate: 'From 11.25% p.a.',
+    tenureRange: '12–60 months',
+    defaultAmount: 1000000,
+    iconKey: 'briefcase',
+  },
+  {
+    id: 'msme-wc',
+    name: 'MSME / Working Capital',
+    shortLabel: 'MSME',
+    category: 'business',
+    description:
+      'Cash credit, OD limits and invoice funding to manage inventory and day-to-day operations.',
+    highlight: 'Revolving credit limit',
+    indicativeRate: 'From 10.5% p.a.',
+    tenureRange: '12–60 months',
+    defaultAmount: 2500000,
+    iconKey: 'building',
+  },
+  {
+    id: 'machinery',
+    name: 'Machinery & Equipment Loan',
+    shortLabel: 'Machinery',
+    category: 'business',
+    description:
+      'Upgrade factory machinery, medical instruments or industrial equipment without cash strain.',
+    highlight: 'Asset-backed funding',
+    indicativeRate: 'From 10.75% p.a.',
+    tenureRange: '12–72 months',
+    defaultAmount: 2000000,
+    iconKey: 'factory',
+  },
+
+  // Gold & Securities
   {
     id: 'gold',
     name: 'Gold Loan',
     shortLabel: 'Gold',
-    category: 'business',
+    category: 'secured',
     description:
-      'Instant funds against your gold with safe storage and easy release.',
-    highlight: 'Fast disbursal & safe custody',
+      'Instant funds against your gold jewellery with insured vault storage and easy release.',
+    highlight: 'Same-day disbursal',
     indicativeRate: 'From 9.0% p.a.',
     tenureRange: '3–36 months',
     defaultAmount: 200000,
     iconKey: 'award',
   },
+  {
+    id: 'las',
+    name: 'Loan Against Securities',
+    shortLabel: 'Securities',
+    category: 'secured',
+    description:
+      'Raise liquidity against mutual funds, shares or FDs while keeping your investments growing.',
+    highlight: 'No need to redeem units',
+    indicativeRate: 'From 9.5% p.a.',
+    tenureRange: 'Overdraft facility',
+    defaultAmount: 500000,
+    iconKey: 'trending',
+  },
+];
+
+export type PartnerType = 'bank' | 'nbfc';
+
+export interface LendingPartner {
+  id: string;
+  name: string;
+  code: string;
+  type: PartnerType;
+  categoryLabel: string;
+  products: string;
+  accentBg: string;
+  accentText: string;
+}
+
+export const LENDING_PARTNERS: LendingPartner[] = [
+  // Leading Indian Banks
+  {
+    id: 'hdfc',
+    name: 'HDFC Bank',
+    code: 'HB',
+    type: 'bank',
+    categoryLabel: 'Private Sector Bank',
+    products: 'Personal · Home · Car · Business · LAP',
+    accentBg: 'bg-[#0F2957]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'icici',
+    name: 'ICICI Bank',
+    code: 'IC',
+    type: 'bank',
+    categoryLabel: 'Private Sector Bank',
+    products: 'Home · Personal · Auto · Overdraft',
+    accentBg: 'bg-[#9A3412]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'sbi',
+    name: 'State Bank of India',
+    code: 'SBI',
+    type: 'bank',
+    categoryLabel: 'Public Sector Bank',
+    products: 'Home · Education · Car · Gold Loan',
+    accentBg: 'bg-[#1D4ED8]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'axis',
+    name: 'Axis Bank',
+    code: 'AX',
+    type: 'bank',
+    categoryLabel: 'Private Sector Bank',
+    products: 'Personal · Home · Balance Transfer · MSME',
+    accentBg: 'bg-[#881337]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'kotak',
+    name: 'Kotak Mahindra Bank',
+    code: 'KM',
+    type: 'bank',
+    categoryLabel: 'Private Sector Bank',
+    products: 'Business · Home · LAP · Personal',
+    accentBg: 'bg-[#B91C1C]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'idfc',
+    name: 'IDFC FIRST Bank',
+    code: 'ID',
+    type: 'bank',
+    categoryLabel: 'Private Sector Bank',
+    products: 'Personal · Professional · Business · Home',
+    accentBg: 'bg-[#7F1D1D]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'indusind',
+    name: 'IndusInd Bank',
+    code: 'IN',
+    type: 'bank',
+    categoryLabel: 'Private Sector Bank',
+    products: 'Vehicle · Commercial Fleet · Personal',
+    accentBg: 'bg-[#7C2D12]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'bob',
+    name: 'Bank of Baroda',
+    code: 'BoB',
+    type: 'bank',
+    categoryLabel: 'Public Sector Bank',
+    products: 'Home · Education · MSME · Vehicle',
+    accentBg: 'bg-[#C2410C]',
+    accentText: 'text-white',
+  },
+
+  // Top Indian NBFCs & HFCs
+  {
+    id: 'bajaj',
+    name: 'Bajaj Finserv',
+    code: 'BF',
+    type: 'nbfc',
+    categoryLabel: 'Leading NBFC',
+    products: 'Personal · Professional · Business · LAP',
+    accentBg: 'bg-[#0369A1]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'tata-capital',
+    name: 'Tata Capital',
+    code: 'TC',
+    type: 'nbfc',
+    categoryLabel: 'Leading NBFC',
+    products: 'Home · Personal · Used Car · Business',
+    accentBg: 'bg-[#1E3A8A]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'aditya-birla',
+    name: 'Aditya Birla Finance',
+    code: 'AB',
+    type: 'nbfc',
+    categoryLabel: 'Leading NBFC',
+    products: 'Business · Personal · LAP · Securities',
+    accentBg: 'bg-[#991B1B]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'lt-finance',
+    name: 'L&T Finance',
+    code: 'LT',
+    type: 'nbfc',
+    categoryLabel: 'Leading NBFC',
+    products: 'Home · SME Business · Two-Wheeler',
+    accentBg: 'bg-[#1E293B]',
+    accentText: 'text-[#FBBF24]',
+  },
+  {
+    id: 'piramal',
+    name: 'Piramal Finance',
+    code: 'PF',
+    type: 'nbfc',
+    categoryLabel: 'NBFC & Housing Finance',
+    products: 'Home Loan · LAP · MSME · Used Car',
+    accentBg: 'bg-[#B45309]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'poonawalla',
+    name: 'Poonawalla Fincorp',
+    code: 'PW',
+    type: 'nbfc',
+    categoryLabel: 'Leading NBFC',
+    products: 'Professional · Business · Pre-Owned Car',
+    accentBg: 'bg-[#0F766E]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'hero-fincorp',
+    name: 'Hero FinCorp',
+    code: 'HF',
+    type: 'nbfc',
+    categoryLabel: 'Leading NBFC',
+    products: 'Personal · Two-Wheeler · Machinery · SME',
+    accentBg: 'bg-[#334155]',
+    accentText: 'text-white',
+  },
+  {
+    id: 'muthoot',
+    name: 'Muthoot Finance',
+    code: 'MF',
+    type: 'nbfc',
+    categoryLabel: 'Gold & Secured NBFC',
+    products: 'Gold Loan · Home Finance · Vehicle',
+    accentBg: 'bg-[#92400E]',
+    accentText: 'text-white',
+  },
 ];
 
 export const ALL_LOAN_TYPES: LoanType[] = [
   'Personal Loan',
-  'Home Loan',
-  'Business Loan',
-  'Vehicle Loan',
+  'Professional Loan',
   'Education Loan',
+  'Debt Consolidation / Overdraft',
+  'Home Loan',
   'Loan Against Property',
   'Balance Transfer',
+  'Home Top-Up & Renovation',
+  'Vehicle Loan',
+  'Used Car Loan',
+  'Commercial Vehicle Loan',
+  'Business Loan',
+  'MSME / Working Capital',
+  'Machinery & Equipment Loan',
   'Gold Loan',
+  'Loan Against Securities',
   'General',
 ];
 
@@ -313,7 +639,6 @@ export function calculateEligibility(
     };
   }
 
-  // Standard 50% FOIR (Fixed Obligation to Income Ratio)
   const foirLimit = monthlyIncome * 0.5;
   const maxEmiCapacity = Math.max(0, foirLimit - Math.max(0, existingEmi));
 

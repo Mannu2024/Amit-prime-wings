@@ -13,6 +13,7 @@ import {
 interface EnquiryFormProps {
   preselectedLoanType: LoanType;
   preselectedAmount: number | null;
+  preselectedPartner?: string | null;
 }
 
 interface FormErrors {
@@ -36,6 +37,7 @@ const QUICK_AMOUNTS = [
 export function EnquiryForm({
   preselectedLoanType,
   preselectedAmount,
+  preselectedPartner,
 }: EnquiryFormProps) {
   const [requestType, setRequestType] = useState<RequestType>('loan_application');
   const [loanType, setLoanType] = useState<LoanType>(preselectedLoanType);
@@ -66,6 +68,18 @@ export function EnquiryForm({
       setRequestType('loan_application');
     }
   }, [preselectedAmount]);
+
+  useEffect(() => {
+    if (preselectedPartner) {
+      setRequestType('loan_application');
+      setMessage((prev) => {
+        const cleaned = prev.replace(/^Preferred lender: [^\n]+\n?/i, '').trim();
+        return cleaned
+          ? `Preferred lender: ${preselectedPartner}\n${cleaned}`
+          : `Preferred lender: ${preselectedPartner}`;
+      });
+    }
+  }, [preselectedPartner]);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
