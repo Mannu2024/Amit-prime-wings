@@ -1,0 +1,212 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core security primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'k.manishthakur01@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation blueprint for Enquiry (synced verbatim with firebase-blueprint.json)
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'requestType',
+          'loanType',
+          'fullName',
+          'mobile',
+          'email',
+          'city',
+          'amountNeeded',
+          'message',
+          'consentAccepted',
+          'status',
+          'adminNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'requestType',
+          'loanType',
+          'fullName',
+          'mobile',
+          'email',
+          'city',
+          'amountNeeded',
+          'message',
+          'consentAccepted',
+          'status',
+          'adminNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.requestType is string
+        && data.requestType in ['loan_application', 'general_query']
+        && data.loanType is string
+        && data.loanType in [
+          'Personal Loan',
+          'Home Loan',
+          'Business Loan',
+          'Vehicle Loan',
+          'Education Loan',
+          'Loan Against Property',
+          'Balance Transfer',
+          'Gold Loan',
+          'General'
+        ]
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 100
+        && data.mobile is string
+        && data.mobile.size() >= 10
+        && data.mobile.size() <= 15
+        && data.mobile.matches('^[0-9+\\-\\s]{10,15}$')
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 120
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.city is string
+        && data.city.size() >= 2
+        && data.city.size() <= 80
+        && data.amountNeeded is number
+        && data.amountNeeded >= 0
+        && data.amountNeeded <= 500000000
+        && data.message is string
+        && data.message.size() <= 1000
+        && data.consentAccepted is bool
+        && data.consentAccepted == true
+        && data.status is string
+        && data.status in ['new', 'in_review', 'contacted', 'approved', 'closed']
+        && data.adminNotes is string
+        && data.adminNotes.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint for AdminUser (synced verbatim with firebase-blueprint.json)
+    function isValidAdminUser(data) {
+      return data.keys().hasAll([
+          'email',
+          'displayName',
+          'role',
+          'addedBy',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'displayName',
+          'role',
+          'addedBy',
+          'createdAt'
+        ])
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 120
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.role is string
+        && data.role == 'admin'
+        && data.addedBy is string
+        && data.addedBy.size() >= 1
+        && data.addedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // Customer loan applications & general queries
+    match /enquiries/{enquiryId} {
+      // Strict PII isolation: only verified administrators may read or list enquiries
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Public website visitors may submit new enquiries with strict schema & temporal integrity
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Action-based admin updates: only status, adminNotes, and updatedAt may change
+      allow update: if isSignedIn()
+        && isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && isAdmin()
+        && (existing().status != 'closed' || isAdmin())
+        && incoming().createdAt == existing().createdAt
+        && incoming().requestType == existing().requestType
+        && incoming().loanType == existing().loanType
+        && incoming().fullName == existing().fullName
+        && incoming().mobile == existing().mobile
+        && incoming().email == existing().email
+        && incoming().city == existing().city
+        && incoming().amountNeeded == existing().amountNeeded
+        && incoming().message == existing().message
+        && incoming().consentAccepted == existing().consentAccepted
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['adminNotes', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
+        );
+
+      // Only verified administrators may delete enquiries
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Trusted administrator registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (
+        isAdmin() ||
+        (isVerifiedUser() && request.auth.uid == adminUid)
+      );
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && isAdmin()
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && isAdmin()
+        && incoming().addedBy == existing().addedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email']);
+
+      allow delete: if isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid;
+    }
+  }
+}

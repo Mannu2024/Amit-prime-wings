@@ -1,0 +1,6 @@
+{
+  "name": "PrimeWings Finance Limited",
+  "description": "Personal, home, business, vehicle, and education loans with an interactive EMI calculator, eligibility tools, online application form, and Admin Portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

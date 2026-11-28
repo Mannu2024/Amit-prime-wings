@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "A loan application or general customer query submitted through the PrimeWings Finance website.",
+      "type": "object",
+      "properties": {
+        "requestType": {
+          "type": "string",
+          "enum": ["loan_application", "general_query"],
+          "description": "Whether the submission is a loan application or a general query."
+        },
+        "loanType": {
+          "type": "string",
+          "enum": [
+            "Personal Loan",
+            "Home Loan",
+            "Business Loan",
+            "Vehicle Loan",
+            "Education Loan",
+            "Loan Against Property",
+            "Balance Transfer",
+            "Gold Loan",
+            "General"
+          ],
+          "description": "The selected loan product or General for non-loan enquiries."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Applicant full name."
+        },
+        "mobile": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9+\\-\\s]{10,15}$",
+          "description": "Applicant contact mobile number."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "description": "Applicant email address."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Applicant city."
+        },
+        "amountNeeded": {
+          "type": "number",
+          "description": "Requested loan amount in INR (0 for general queries without an amount)."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Additional details or query message from the applicant."
+        },
+        "consentAccepted": {
+          "type": "boolean",
+          "description": "Confirmation that the applicant agrees to be contacted and accepts the terms & privacy policy."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_review", "contacted", "approved", "closed"],
+          "description": "Current administrative review status of the enquiry."
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Internal review notes maintained by PrimeWings Finance administrators."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was last updated."
+        }
+      },
+      "required": [
+        "requestType",
+        "loanType",
+        "fullName",
+        "mobile",
+        "email",
+        "city",
+        "amountNeeded",
+        "message",
+        "consentAccepted",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry record granting access to the PrimeWings Admin Portal.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "description": "Verified email address of the administrator."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Administrator display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrative role."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the administrator who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "displayName", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Customer loan applications and general enquiries. Public create with strict validation; admin-only read, update, and delete."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator records. Managed exclusively by authorized administrators."
+    }
+  }
+}
