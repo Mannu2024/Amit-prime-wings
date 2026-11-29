@@ -9,6 +9,7 @@ import {
   RequestType,
   VALIDATION_CONSTRAINTS,
 } from '../types/finance';
+import { BrandMark } from './BrandMark';
 
 interface EnquiryFormProps {
   preselectedLoanType: LoanType;
@@ -203,6 +204,9 @@ export function EnquiryForm({
           {/* Left Royal Navy Trust & Support Panel */}
           <div className="lg:col-span-5 bg-[#0B1F44] text-white rounded-2xl p-7 sm:p-9 flex flex-col justify-between shadow-lg shadow-[#0B1F44]/15">
             <div>
+              <div className="mb-5">
+                <BrandMark light size="sm" />
+              </div>
               <p className="text-xs font-semibold text-[#F59E0B]">
                 Free loan consultation
               </p>

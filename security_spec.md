@@ -4,7 +4,7 @@
 1. **Strict PII Isolation**: Customer enquiries (`/enquiries/{enquiryId}`) contain PII (`fullName`, `mobile`, `email`, `city`, `message`). Only verified administrators (`isAdmin()`) may `get`, `list`, `update`, or `delete` enquiries. Unauthenticated users and signed-in non-admin users have zero read access.
 2. **Public Lead Capture Integrity**: Website visitors may submit new enquiries (`create`) ONLY when every required field conforms to exact type, enum, regex, and max-length limits, `consentAccepted == true`, `status == 'new'`, `adminNotes == ''`, and `createdAt == request.time && updatedAt == request.time`.
 3. **Admin-Only State Transitions**: Only verified administrators may update enquiries, and updates may ONLY modify `status`, `adminNotes`, and `updatedAt`. All customer-submitted fields and `createdAt` remain strictly immutable.
-4. **Verified Identity & Anti-Escalation**: Admin access requires `request.auth != null && request.auth.token.email_verified == true` and either the bootstrapped admin email (`k.manishthakur01@gmail.com`) or a trusted document in `/admins/{uid}`. Non-admins cannot create or alter `/admins/{uid}` records.
+4. **Verified Identity & Anti-Escalation**: Admin access requires `request.auth != null && request.auth.token.email_verified == true` and either an authorized admin email (`admin@primewingsfinance.com`, `k.manishthakur01@gmail.com`) or a trusted document in `/admins/{uid}`. Non-admins cannot create or alter `/admins/{uid}` records.
 5. **Path Hardening & Resource Ceilings**: All document IDs (`enquiryId`, `adminUid`) must match `^[a-zA-Z0-9_\-]+$` with max length 128; all strings enforce explicit `.size()` ceilings to prevent Denial-of-Wallet attacks.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads

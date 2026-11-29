@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   onAuthStateChanged,
-  signInWithPopup,
+  signInWithEmailAndPassword,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -24,7 +24,10 @@ import {
   Copy,
   Download,
   Eye,
+  EyeOff,
+  Lock,
   LogOut,
+  Mail,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -35,9 +38,9 @@ import {
   auth,
   BOOTSTRAPPED_ADMIN_EMAIL,
   db,
-  googleProvider,
   handleFirestoreError,
   OperationType,
+  PORTAL_ADMIN_EMAIL,
 } from '../firebase';
 import {
   ENQUIRY_STATUS_OPTIONS,
@@ -90,6 +93,10 @@ export function AdminPortal({ onBackToWebsite }: AdminPortalProps) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [checkingRole, setCheckingRole] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
 
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
   const [loadingEnquiries, setLoadingEnquiries] = useState(true);
@@ -110,6 +117,22 @@ export function AdminPortal({ onBackToWebsite }: AdminPortalProps) {
   const [deleting, setDeleting] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  const verifyAdminRole = async (currentUser: User) => {
+    const normalizedEmail = currentUser.email?.toLowerCase() ?? '';
+    const isAllowedAdminEmail =
+      normalizedEmail === PORTAL_ADMIN_EMAIL.toLowerCase() ||
+      normalizedEmail === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
+
+    if (isAllowedAdminEmail) {
+      setIsAdmin(true);
+      return;
+    }
+
+    const adminDocRef = doc(db, 'admins', currentUser.uid);
+    const snap = await getDoc(adminDocRef);
+    setIsAdmin(snap.exists() && snap.data()?.role === 'admin');
+  };
+
   // Track Firebase Auth state
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -125,19 +148,7 @@ export function AdminPortal({ onBackToWebsite }: AdminPortalProps) {
 
       setCheckingRole(true);
       try {
-        const emailMatches =
-          Boolean(currentUser.emailVerified) &&
-          currentUser.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
-
-        if (emailMatches) {
-          setIsAdmin(true);
-        } else if (currentUser.emailVerified) {
-          const adminDocRef = doc(db, 'admins', currentUser.uid);
-          const snap = await getDoc(adminDocRef);
-          setIsAdmin(snap.exists() && snap.data()?.role === 'admin');
-        } else {
-          setIsAdmin(false);
-        }
+        await verifyAdminRole(currentUser);
       } catch (error) {
         console.error('Admin verification failed:', error);
         setIsAdmin(false);
@@ -252,20 +263,61 @@ export function AdminPortal({ onBackToWebsite }: AdminPortalProps) {
     });
   }, [enquiries, searchQuery, typeFilter, statusFilter]);
 
-  const handleSignIn = async () => {
+  const handleEmailSignIn = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setAuthError(null);
+
+    const normalizedEmail = loginEmail.trim().toLowerCase();
+    if (!normalizedEmail) {
+      setAuthError('Please enter your administrator email.');
+      return;
+    }
+
+    if (normalizedEmail !== PORTAL_ADMIN_EMAIL.toLowerCase()) {
+      setAuthError('Invalid email or password.');
+      return;
+    }
+
+    if (!loginPassword) {
+      setAuthError('Please enter your administrator password.');
+      return;
+    }
+
+    setSigningIn(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithEmailAndPassword(auth, normalizedEmail, loginPassword);
+      setLoginEmail('');
+      setLoginPassword('');
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Sign-in failed.';
-      if (!msg.includes('popup-closed-by-user')) {
-        setAuthError('Could not complete Google sign-in. Please allow popups and try again.');
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
+
+      if (code === 'auth/operation-not-allowed') {
+        setAuthError(
+          'Email/Password sign-in is not yet enabled in Firebase Authentication. Enable it in your Firebase Console.'
+        );
+      } else if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        setAuthError('Invalid email or password.');
+      } else if (code === 'auth/too-many-requests') {
+        setAuthError('Too many failed sign-in attempts. Please wait a few minutes and try again.');
+      } else {
+        setAuthError('Could not sign in right now. Please check your credentials and try again.');
       }
+    } finally {
+      setSigningIn(false);
     }
   };
 
   const handleSignOut = async () => {
     setSelectedEnquiryId(null);
+    setLoginEmail('');
+    setLoginPassword('');
     await signOut(auth);
   };
 
@@ -466,20 +518,23 @@ export function AdminPortal({ onBackToWebsite }: AdminPortalProps) {
             <p className="text-sm text-slate-500">Loading…</p>
           </div>
         ) : !user ? (
-          /* Sign-In Gate */
-          <div className="max-w-md mx-auto my-12 bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
-            <div className="flex items-center gap-2.5 text-[#1A56DB] mb-4">
-              <ShieldCheck className="w-5 h-5" />
-              <span className="text-xs font-semibold tracking-wide text-slate-500">
+          /* Email & Password Sign-In Gate */
+          <div className="max-w-md mx-auto my-12 bg-[#F6F9FE] border border-slate-300/80 rounded-2xl p-8 shadow-sm">
+            <div className="mb-5">
+              <BrandMark label="PrimeWings Finance" />
+            </div>
+            <div className="flex items-center gap-2 text-[#1A56DB] mb-3">
+              <ShieldCheck className="w-4 h-4" />
+              <span className="text-xs font-semibold tracking-wide text-slate-600">
                 Authorized personnel only
               </span>
             </div>
             <h1 className="font-display text-2xl font-bold text-[#0F2957] tracking-tight">
-              Sign in to Admin Portal
+              Admin Portal Sign In
             </h1>
             <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-              Sign in with your authorized Google account to review loan applications, respond to
-              customer enquiries, and update statuses.
+              Sign in with your administrator email and password to review loan applications,
+              respond to enquiries, and update statuses.
             </p>
 
             {authError && (
@@ -489,19 +544,83 @@ export function AdminPortal({ onBackToWebsite }: AdminPortalProps) {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleSignIn}
-              className="mt-6 w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#1A56DB] hover:bg-[#1447B8] rounded-lg transition-colors whitespace-nowrap"
-            >
-              Sign in with Google
-            </button>
+            <form onSubmit={handleEmailSignIn} className="mt-6 space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
+                >
+                  Admin email
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="admin-email"
+                    type="email"
+                    required
+                    autoComplete="username"
+                    value={loginEmail}
+                    onChange={(e) => {
+                      setLoginEmail(e.target.value);
+                      setAuthError(null);
+                    }}
+                    placeholder="Enter admin email"
+                    className="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A56DB]"
+                  />
+                </div>
+              </div>
 
-            <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    value={loginPassword}
+                    onChange={(e) => {
+                      setLoginPassword(e.target.value);
+                      setAuthError(null);
+                    }}
+                    placeholder="Enter administrator password"
+                    className="w-full pl-9 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A56DB]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={signingIn}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#1A56DB] hover:bg-[#1447B8] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+              >
+                {signingIn ? 'Signing in...' : 'Sign in to Admin Portal'}
+              </button>
+            </form>
+
+            <div className="mt-6 pt-5 border-t border-slate-200 text-center">
               <button
                 type="button"
                 onClick={onBackToWebsite}
-                className="text-xs font-medium text-slate-500 hover:text-[#0F2957] transition-colors"
+                className="text-xs font-medium text-slate-600 hover:text-[#0F2957] transition-colors"
               >
                 ← Back to PrimeWings Finance website
               </button>
@@ -509,7 +628,7 @@ export function AdminPortal({ onBackToWebsite }: AdminPortalProps) {
           </div>
         ) : !isAdmin ? (
           /* Non-Admin Access Denied State */
-          <div className="max-w-md mx-auto my-12 bg-white border border-slate-200 rounded-xl p-8">
+          <div className="max-w-md mx-auto my-12 bg-[#F6F9FE] border border-slate-300/80 rounded-xl p-8">
             <div className="flex items-center gap-2.5 text-amber-700 mb-3">
               <ShieldAlert className="w-5 h-5" />
               <span className="text-xs font-semibold">Access restricted</span>
@@ -525,14 +644,14 @@ export function AdminPortal({ onBackToWebsite }: AdminPortalProps) {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap"
+                className="px-4 py-2 text-sm font-medium text-white bg-[#0B1F44] hover:bg-[#0F2957] rounded-lg transition-colors whitespace-nowrap"
               >
                 Switch account
               </button>
               <button
                 type="button"
                 onClick={onBackToWebsite}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
               >
                 Back to website
               </button>

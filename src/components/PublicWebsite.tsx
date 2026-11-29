@@ -221,13 +221,6 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
             >
               FAQ
             </a>
-            <button
-              type="button"
-              onClick={onOpenAdminPortal}
-              className="text-[#FBBF24] hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Admin portal
-            </button>
           </nav>
 
           {/* Zone 3: Single primary action (+ mobile menu trigger) */}
@@ -278,16 +271,6 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
                 {item.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenAdminPortal();
-              }}
-              className="block w-full text-left py-2 text-sm font-semibold text-[#FBBF24]"
-            >
-              Admin portal
-            </button>
             <div className="pt-2 border-t border-white/10">
               <button
                 type="button"
@@ -907,7 +890,7 @@ export function PublicWebsite({ onOpenAdminPortal }: PublicWebsiteProps) {
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
             <div className="lg:col-span-4 space-y-3">
-              <BrandMark light />
+              <BrandMark light size="lg" />
               <p className="text-sm text-blue-200/80 leading-relaxed max-w-xs">
                 Simple, transparent loans for individuals and businesses across India.
               </p>
