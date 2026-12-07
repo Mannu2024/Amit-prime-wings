@@ -4,9 +4,15 @@ import { LENDING_PARTNERS, LendingPartner, PartnerType } from '../types/finance'
 
 interface LendingPartnersProps {
   onSelectPartner: (partnerName: string) => void;
+  onOpenPartner?: (partnerId: string) => void;
+  standalonePage?: boolean;
 }
 
-export function LendingPartners({ onSelectPartner }: LendingPartnersProps) {
+export function LendingPartners({
+  onSelectPartner,
+  onOpenPartner,
+  standalonePage = false,
+}: LendingPartnersProps) {
   const [filter, setFilter] = useState<'all' | PartnerType>('all');
 
   const bankCount = useMemo(
@@ -24,7 +30,10 @@ export function LendingPartners({ onSelectPartner }: LendingPartnersProps) {
   }, [filter]);
 
   return (
-    <section id="partners" className="py-20 bg-[#DCE7F6] border-t border-[#C5D6EE]">
+    <section
+      id="partners"
+      className={`${standalonePage ? 'py-14' : 'py-20 border-t border-[#C5D6EE]'} bg-[#DCE7F6]`}
+    >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
@@ -35,8 +44,8 @@ export function LendingPartners({ onSelectPartner }: LendingPartnersProps) {
               Our loan partners — leading banks &amp; top NBFCs
             </h2>
             <p className="text-base text-slate-700 mt-2">
-              Compare offers across India’s top private banks, PSU banks and major NBFCs through
-              a single simple application.
+              Open any bank or NBFC page to view eligible loan products and check offers through a
+              single simple application.
             </p>
           </div>
 
@@ -68,46 +77,65 @@ export function LendingPartners({ onSelectPartner }: LendingPartnersProps) {
         {/* Clean Institutional Partner Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {visiblePartners.map((partner) => (
-            <button
+            <div
               key={partner.id}
-              type="button"
-              onClick={() => onSelectPartner(partner.name)}
-              className="group text-left bg-[#F6F9FE] border border-[#C5D6EE] hover:border-[#1A56DB] rounded-2xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#0B1F44]/8 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A56DB]"
+              className="group bg-[#F6F9FE] border border-[#C5D6EE] hover:border-[#1A56DB] rounded-2xl p-5 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#0B1F44]/8"
             >
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`w-10 h-10 rounded-xl font-display text-xs font-extrabold tracking-tight flex items-center justify-center shrink-0 ${partner.accentBg} ${partner.accentText}`}
-                    >
-                      {partner.code}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="font-display text-sm font-bold text-[#0B1F44] truncate">
-                        {partner.name}
-                      </h3>
-                      <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                        {partner.type === 'bank' ? (
-                          <Landmark className="w-3 h-3 text-[#1A56DB] shrink-0" />
-                        ) : (
-                          <Building2 className="w-3 h-3 text-[#B45309] shrink-0" />
-                        )}
-                        <span className="truncate">{partner.categoryLabel}</span>
-                      </p>
-                    </div>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenPartner ? onOpenPartner(partner.id) : onSelectPartner(partner.name)
+                }
+                className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A56DB] rounded-lg"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-10 h-10 rounded-xl font-display text-xs font-extrabold tracking-tight flex items-center justify-center shrink-0 ${partner.accentBg} ${partner.accentText}`}
+                  >
+                    {partner.code}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-sm font-bold text-[#0B1F44] truncate group-hover:text-[#1A56DB] transition-colors">
+                      {partner.name}
+                    </h3>
+                    <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                      {partner.type === 'bank' ? (
+                        <Landmark className="w-3 h-3 text-[#1A56DB] shrink-0" />
+                      ) : (
+                        <Building2 className="w-3 h-3 text-[#B45309] shrink-0" />
+                      )}
+                      <span className="truncate">{partner.categoryLabel}</span>
+                    </p>
                   </div>
                 </div>
 
                 <p className="text-xs text-slate-600 mt-4 leading-relaxed">
                   {partner.products}
                 </p>
-              </div>
+              </button>
 
-              <div className="mt-4 pt-3 border-t border-[#DCE7F6] flex items-center justify-between text-xs font-semibold text-[#1A56DB] group-hover:text-[#0B1F44]">
-                <span>Check offers</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+              <div className="mt-4 pt-3 border-t border-[#DCE7F6] flex items-center justify-between gap-2">
+                {onOpenPartner ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpenPartner(partner.id)}
+                    className="text-xs font-semibold text-slate-700 hover:text-[#0B1F44] transition-colors whitespace-nowrap"
+                  >
+                    View details
+                  </button>
+                ) : (
+                  <span className="text-xs text-slate-500">Offers</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onSelectPartner(partner.name)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1A56DB] hover:text-[#0B1F44] transition-colors whitespace-nowrap"
+                >
+                  <span>Apply</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                </button>
               </div>
-            </button>
+            </div>
           ))}
         </div>
 

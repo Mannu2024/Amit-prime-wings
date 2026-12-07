@@ -4,7 +4,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { PublicWebsite } from './components/PublicWebsite';
 
 function isAdminHash(): boolean {
-  return window.location.hash.toLowerCase() === '#admin';
+  const normalized = window.location.hash.toLowerCase();
+  return normalized === '#admin' || normalized === '#/admin';
 }
 
 export default function App() {
@@ -27,7 +28,7 @@ export default function App() {
   };
 
   const backToWebsite = () => {
-    window.location.hash = '#top';
+    window.location.hash = '#/';
     setView('public');
     window.scrollTo({ top: 0 });
   };

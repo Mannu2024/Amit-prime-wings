@@ -15,6 +15,7 @@ interface EnquiryFormProps {
   preselectedLoanType: LoanType;
   preselectedAmount: number | null;
   preselectedPartner?: string | null;
+  preselectedRequestType?: RequestType;
 }
 
 interface FormErrors {
@@ -39,8 +40,9 @@ export function EnquiryForm({
   preselectedLoanType,
   preselectedAmount,
   preselectedPartner,
+  preselectedRequestType = 'loan_application',
 }: EnquiryFormProps) {
-  const [requestType, setRequestType] = useState<RequestType>('loan_application');
+  const [requestType, setRequestType] = useState<RequestType>(preselectedRequestType);
   const [loanType, setLoanType] = useState<LoanType>(preselectedLoanType);
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
@@ -57,11 +59,15 @@ export function EnquiryForm({
   const [submittedRefId, setSubmittedRefId] = useState<string | null>(null);
 
   useEffect(() => {
+    setRequestType(preselectedRequestType);
+  }, [preselectedRequestType]);
+
+  useEffect(() => {
     setLoanType(preselectedLoanType);
-    if (preselectedLoanType !== 'General') {
+    if (preselectedLoanType !== 'General' && preselectedRequestType === 'loan_application') {
       setRequestType('loan_application');
     }
-  }, [preselectedLoanType]);
+  }, [preselectedLoanType, preselectedRequestType]);
 
   useEffect(() => {
     if (preselectedAmount !== null && preselectedAmount > 0) {
@@ -82,10 +88,16 @@ export function EnquiryForm({
     }
   }, [preselectedPartner]);
 
+  const normalizeMobile = (raw: string) =>
+    raw
+      .replace(/[()]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
   const validate = (): FormErrors => {
     const next: FormErrors = {};
     const trimmedName = fullName.trim();
-    const trimmedMobile = mobile.trim();
+    const trimmedMobile = normalizeMobile(mobile);
     const trimmedEmail = email.trim();
     const trimmedCity = city.trim();
     const trimmedMessage = message.trim();
@@ -159,7 +171,7 @@ export function EnquiryForm({
         requestType,
         loanType: requestType === 'general_query' ? loanType || 'General' : loanType,
         fullName: fullName.trim().slice(0, VALIDATION_CONSTRAINTS.fullName.maxLength),
-        mobile: mobile.trim().slice(0, VALIDATION_CONSTRAINTS.mobile.maxLength),
+        mobile: normalizeMobile(mobile).slice(0, VALIDATION_CONSTRAINTS.mobile.maxLength),
         email: email.trim().toLowerCase().slice(0, VALIDATION_CONSTRAINTS.email.maxLength),
         city: city.trim().slice(0, VALIDATION_CONSTRAINTS.city.maxLength),
         amountNeeded: normalizedAmount,
@@ -182,13 +194,34 @@ export function EnquiryForm({
       setConsentAccepted(false);
       setErrors({});
     } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
       try {
         handleFirestoreError(error, OperationType.CREATE, 'enquiries');
       } catch {
-        setErrors({
-          general:
-            'We could not submit your request right now. Please verify your details and try again.',
-        });
+        if (code === 'permission-denied') {
+          setErrors({
+            general:
+              'Submissions are currently blocked by database permissions. Please publish the Firestore security rules in Firebase Console and try again.',
+          });
+        } else if (code === 'resource-exhausted') {
+          setErrors({
+            general:
+              'Daily database quota has been reached. Please try again tomorrow or email admin@primewingsfinance.com.',
+          });
+        } else if (code === 'unavailable') {
+          setErrors({
+            general:
+              'Could not reach the database right now. Please check your internet connection and try again.',
+          });
+        } else {
+          setErrors({
+            general:
+              'We could not submit your request right now. Please verify your details and try again.',
+          });
+        }
       }
     } finally {
       setSubmitting(false);
